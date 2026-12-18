@@ -10,6 +10,7 @@ use crate::Error;
 use crate::journal::Journal;
 
 pub const BACKUPS: &str = ".bo3mt-backups";
+pub const LEGACY_BACKUPS: &str = ".gscode-backups";
 /// What an app's in-place update leaves beside a file it swapped.
 pub const OLD_SUFFIX: &str = ".old";
 
@@ -38,7 +39,7 @@ fn backup_in(rel: &RelPath, folder: &str) -> String {
 }
 
 pub fn legacy_backup(rel: &RelPath) -> String {
-    backup_in(rel, ".gscode-backups")
+    backup_in(rel, LEGACY_BACKUPS)
 }
 
 /// Only probe the two reserved siblings. Prefer the recorded location, then a hash match.
@@ -93,13 +94,15 @@ pub fn preflight(root: &Path, rels: &[String], probed: &mut Vec<PathBuf>) -> Res
             probe_write(&dir)?;
             probed.push(dir);
         }
-        // The backups folder beside it can carry permissions of its own.
-        if let Some(backups) = target.parent().map(|d| d.join(BACKUPS))
-            && backups.is_dir()
-            && !probed.contains(&backups)
-        {
-            probe_write(&backups)?;
-            probed.push(backups);
+        // The backups folders beside it can carry permissions of their own.
+        for folder in [BACKUPS, LEGACY_BACKUPS] {
+            if let Some(backups) = target.parent().map(|d| d.join(folder))
+                && backups.is_dir()
+                && !probed.contains(&backups)
+            {
+                probe_write(&backups)?;
+                probed.push(backups);
+            }
         }
         probe_file(&target)?;
         probe_file(&with_suffix(&target, OLD_SUFFIX))?;
@@ -114,7 +117,7 @@ fn nearest_existing(dir: &Path) -> Option<PathBuf> {
 static PROBES: AtomicU64 = AtomicU64::new(0);
 
 fn probe_write(dir: &Path) -> Result<(), Error> {
-    let name = format!(".gscode-probe-{}-{}", std::process::id(), PROBES.fetch_add(1, Ordering::Relaxed));
+    let name = format!(".bo3mt-probe-{}-{}", std::process::id(), PROBES.fetch_add(1, Ordering::Relaxed));
     let path = dir.join(name);
     match std::fs::OpenOptions::new().write(true).create_new(true).open(&path) {
         Ok(f) => {
@@ -182,7 +185,7 @@ pub fn folder_for(j: &mut Journal<'_>, dest: &Path) -> Result<(), Error> {
 /// Copies through a temp file and checks the copy's hash before it takes the destination's name. Returns its hash.
 pub fn copy_verified(j: &mut Journal<'_>, source: &Path, dest: &Path) -> Result<String, Error> {
     folder_for(j, dest)?;
-    let temp = with_suffix(dest, ".gscode-copy");
+    let temp = with_suffix(dest, ".bo3mt-copy");
     let want = sha(source)?;
     j.copy_new(source, &temp).map_err(|e| Error::io(format!("copying {}", source.display()), e))?;
     if sha(&temp)? != want {

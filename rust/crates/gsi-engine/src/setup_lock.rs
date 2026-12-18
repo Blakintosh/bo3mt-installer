@@ -1,7 +1,7 @@
 //! `%LOCALAPPDATA%\BO3ModTools\setup.lock`: the one writer lock between every program that applies a plan through this
 //! engine. Blackbird's module manager (`bb-modules`, `Manager::lock`) holds it with the same open and the same
 //! exclusive `File::try_lock` while it installs or removes a module, and BO3 Mod Tools Setup holds it while it runs a
-//! job. Both share one journal (`gscode\setup\journal.json`), so only one may write at a time; and since every engine
+//! job. Both share one journal (`BO3ModTools\journal.json`), so only one may write at a time; and since every engine
 //! read starts by recovering that journal, a reader takes the lock too and waits for a writer to finish.
 //!
 //! The engine itself never takes the lock: a caller that already holds it (Blackbird) would otherwise lock itself out.

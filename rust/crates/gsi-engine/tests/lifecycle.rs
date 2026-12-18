@@ -69,8 +69,13 @@ fn lifecycle(f: &Flavour) {
     for (k, v) in pristine.iter().filter(|(k, _)| !files.iter().any(|(r, _)| key(r) == **k)) {
         assert_eq!(now.get(k), Some(v), "untouched: {k}");
     }
-    let leftovers: Vec<&String> =
-        now.keys().filter(|k| k.contains(".gscode-") && !k.contains(".gscode-backups")).collect();
+    let leftovers: Vec<&String> = now
+        .keys()
+        .filter(|k| {
+            (k.contains(".bo3mt-") && !k.contains(".bo3mt-backups"))
+                || (k.contains(".gscode-") && !k.contains(".gscode-backups"))
+        })
+        .collect();
     assert!(leftovers.is_empty(), "no staging, probe or journal files left: {leftovers:?}");
     let backups = backups_in(&game);
     let folders: std::collections::BTreeSet<_> = replaced.iter().map(|r| r.rsplit_once('/').map(|x| x.0)).collect();

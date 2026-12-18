@@ -107,12 +107,20 @@ impl Engine {
     }
 
     fn journal_path(&self) -> PathBuf {
+        self.local_app_data.join(crate::setup_lock::SHARED_DIR).join("journal.json")
+    }
+
+    fn legacy_journal_path(&self) -> PathBuf {
         self.local_app_data.join("gscode").join("setup").join("journal.json")
     }
 
     /// Finishes or rolls back an apply an earlier run didn't complete. Every operation starts with this.
     pub fn recover(&self) -> Result<bool, Error> {
-        recover(&self.journal_path(), &self.store).map_err(|e| Error::io("recovering the journal".to_owned(), e))
+        let legacy = recover(&self.legacy_journal_path(), &self.store)
+            .map_err(|e| Error::io("recovering the legacy journal".to_owned(), e))?;
+        let current =
+            recover(&self.journal_path(), &self.store).map_err(|e| Error::io("recovering the journal".to_owned(), e))?;
+        Ok(legacy || current)
     }
 
     pub fn receipt(&self, id: &ComponentId) -> Result<Option<Receipt>, Error> {

@@ -9,7 +9,8 @@ use gsi_manifest::{Component, RelPath};
 use gsi_resolve::RequestedBy;
 
 use crate::fsops::{
-    OLD_SUFFIX, backup_rel, copy_verified, delete, folder_for, inside, paths_equal, sha, stamp, with_suffix,
+    OLD_SUFFIX, backup_rel, copy_verified, delete, delete_backup, folder_for, inside, legacy_backup, paths_equal, sha,
+    stamp, with_suffix,
 };
 use crate::journal::Journal;
 use crate::layout::{Options, Target};
@@ -128,7 +129,7 @@ impl Engine {
                 continue;
             }
             create_directories(j, &mut r, target.parent().unwrap_or(root))?;
-            let staging = with_suffix(&target, ".gscode-new");
+            let staging = with_suffix(&target, ".bo3mt-new");
             let bytes = p.release.read(&t.source).map_err(|e| Error::io(format!("unpacking {}", t.source), e))?;
             j.write_new(&staging, &bytes).map_err(|e| Error::io(format!("writing {}", staging.display()), e))?;
             if sha(&staging)? != t.sha256 {
@@ -183,6 +184,7 @@ impl Engine {
         let target = inside(root, t.rel.as_str())?;
         let backup_rel = backup_rel(&t.rel);
         let backup = inside(root, &backup_rel)?;
+        let legacy = inside(root, &legacy_backup(&t.rel))?;
         let held = self.held_original(root, &t.rel, previous)?;
         let origin = self.classify(&target, staged, &t.sha256, previous)?;
         let name = t.rel.file_name();
@@ -190,15 +192,25 @@ impl Engine {
         // Fresh, or put back by a Mod Tools verify: the newest Treyarch copy, so it replaces an older backup. Unless
         // it's also exactly what we ship (Ultrasound's libFLAC.dll) and an original is already held.
         if origin == Origin::Treyarch && !(sha(&target)? == t.sha256 && held.is_some()) {
-            return copy_verified(j, &target, &backup).map(Some);
+            let hash = copy_verified(j, &target, &backup)?;
+            if legacy.is_file() && self.held_backup(&legacy, previous)?.is_some() {
+                delete_backup(j, &legacy)?;
+            }
+            return Ok(Some(hash));
         }
         let replaced = format!("{backup_rel}.replaced-{stamp}");
         let kept_as = crate::uninstall::shown(&replaced);
         if origin == Origin::Unknown {
             copy_verified(j, &target, &inside(root, &replaced)?)?;
         }
-        if let Some(held) = held {
-            return Ok(Some(held));
+        if let Some((hash, from_legacy)) = held {
+            if from_legacy {
+                copy_verified(j, &legacy, &backup)?;
+                delete_backup(j, &legacy)?;
+            } else if legacy.is_file() && sha(&legacy).is_ok_and(|s| s.eq_ignore_ascii_case(&hash)) {
+                delete_backup(j, &legacy)?;
+            }
+            return Ok(Some(hash));
         }
         // A hand deploy usually renamed the original to <name>.bak beside it.
         let sibling = with_suffix(&target, ".bak");
@@ -243,15 +255,16 @@ impl Engine {
         Ok(Origin::Unknown)
     }
 
+    /// Returns `(hash, from_legacy)` when an intact original is already held in `.bo3mt-backups` or `.gscode-backups`.
     fn held_original(
         &self,
         root: &Path,
         rel: &RelPath,
         previous: Option<&ReceiptFile>,
-    ) -> Result<Option<String>, Error> {
-        for name in [backup_rel(rel), crate::fsops::legacy_backup(rel)] {
+    ) -> Result<Option<(String, bool)>, Error> {
+        for (name, from_legacy) in [(backup_rel(rel), false), (legacy_backup(rel), true)] {
             if let Some(hash) = self.held_backup(&inside(root, &name)?, previous)? {
-                return Ok(Some(hash));
+                return Ok(Some((hash, from_legacy)));
             }
         }
         Ok(None)
@@ -284,11 +297,15 @@ impl Engine {
         let target = inside(root, t.rel.as_str())?;
         let orig_path = inside(root, orig.as_str())?;
         let backup = inside(root, &backup_rel(&t.rel))?;
+        let legacy = inside(root, &legacy_backup(&t.rel))?;
         let pair = |sha256: String| Some(ProxyPair { orig: orig.clone(), sha256 });
         let current = if target.is_file() { Some(sha(&target)?) } else { None };
         let stock = current.as_deref().is_some_and(|c| self.is_original(&target, c, t));
         if stock {
             let held = copy_verified(j, &target, &backup)?;
+            if legacy.is_file() && self.held_backup(&legacy, previous)?.is_some() {
+                delete_backup(j, &legacy)?;
+            }
             let copied = copy_verified(j, &target, &orig_path)?;
             return Ok((Some(held), pair(copied)));
         }
@@ -305,7 +322,20 @@ impl Engine {
                 if self.is_original(&orig_path, &s, t)
                     || previous.and_then(|f| f.proxy.as_ref()).is_some_and(|p| p.sha256 == s) =>
             {
-                let held = self.held_original(root, &t.rel, previous)?;
+                let held = match self.held_original(root, &t.rel, previous)? {
+                    Some((hash, true)) => {
+                        copy_verified(j, &legacy, &backup)?;
+                        delete_backup(j, &legacy)?;
+                        Some(hash)
+                    }
+                    Some((hash, false)) => {
+                        if legacy.is_file() && sha(&legacy).is_ok_and(|h| h.eq_ignore_ascii_case(&hash)) {
+                            delete_backup(j, &legacy)?;
+                        }
+                        Some(hash)
+                    }
+                    None => None,
+                };
                 Ok((held, pair(s)))
             }
             _ => Err(Error::Invalid(format!(

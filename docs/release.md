@@ -1,18 +1,18 @@
-# The release train (Gscode Setup 2)
+# The release train (BO3 Mod Tools Setup)
 
 One coordinated release builds every setup from the same release zips: Ultrasound, Blackbird, Apex, Dragon, the Stock
-Library, Blak Shaders and Mod Tools patches. A setup is one copy of the app (`gscode-setup.exe`) with a bundle
+Library, Blak Shaders and Mod Tools patches. A setup is one copy of the app (`bo3mt-setup.exe`) with a bundle
 appended: the setup's `bundle.json` and the release zips it pins. A setup never downloads anything.
 
 The train builds artifacts only. Nothing in it publishes, tags or uploads; that is the last step, done by hand.
 
-All commands run from `rust/`. Builds use `CARGO_TARGET_DIR=C:\cargo-target\gscode-installer`.
+All commands run from `rust/`.
 
 ## 1. Each repo makes its release zip
 
-Each repo's `release.ps1` produces `<release>-X.Y.Z-win-x64.zip`, laid out like the BO3 folder, with its packed
-`components.json` (schema `gscode.components/0`, version filled in, every file a path with its size and SHA-256) at
-the root of the zip.
+Each repo's release script produces `<release>-X.Y.Z-win-x64.zip`, laid out like the BO3 folder, with its packed
+`components.json` (schema `bo3mt.components/1` or legacy `gscode.components/0`, version filled in, every file a path
+with its size and SHA-256) at the root of the zip.
 
 | Release         | Repo                    | Zip                                                     |
 |-----------------|-------------------------|---------------------------------------------------------|
@@ -44,7 +44,7 @@ from step 1.
 ## 3. `cargo xtask train`
 
 ```
-cargo xtask train --releases <releases> --app <gscode-setup.exe> --out <out>
+cargo xtask train --releases <releases> --app <bo3mt-setup.exe> --out <out>
 ```
 
 It does, in order, and stops at the first failure:
@@ -70,10 +70,10 @@ release (its zip and its digest, `docs/release-contract.md`) is published from i
 
 ## The bundle format
 
-`bundles/<id>.json` is the committed form, schema `gscode.bundle/0`, with releases named:
+`bundles/<id>.json` is the committed form, schema `bo3mt.bundle/0`, with releases named:
 
 ```json
-{ "schema": "gscode.bundle/0", "id": "blak-shaders", "title": "Blak Shaders", "summary": "...", "icon": "blak-shaders",
+{ "schema": "bo3mt.bundle/0", "id": "blak-shaders", "title": "Blak Shaders", "summary": "...", "icon": "blak-shaders",
   "roots": ["blak-parallax", "blak-tessellation", "blak-frosted-glass"],
   "releases": ["blak-shaders", "mt-patches", "tess-topology"] }
 ```
@@ -91,9 +91,9 @@ The setup carries `bundle.json`, the same with each release pinned, which acts a
 The setup exe is laid out as:
 
 ```
-gscode-setup.exe | payload | footer (64 bytes)
+bo3mt-setup.exe | payload | footer (64 bytes)
 payload = a zip, stored, fixed timestamps: bundle.json, then each file it names
-footer  = magic "gscode.bundle/0\n" (16) | payload offset u64 LE | payload length u64 LE | payload SHA-256 (32)
+footer  = magic "bo3mt.bundle/0\n\0" (16) | payload offset u64 LE | payload length u64 LE | payload SHA-256 (32)
 ```
 
 `gsi_bundle::Bundle::embedded()` reads it from the running exe (`None` for a development build without one), checks
@@ -103,10 +103,10 @@ bundling still reads: the footer is also looked for just before a trailing certi
 
 ## What the app exe needs
 
-The train takes `gscode-setup.exe` as built, and refuses a setup that names this machine:
+The train takes `bo3mt-setup.exe` as built, and refuses a setup that names this machine:
 
 - Build it with paths remapped, or panic locations name `C:\Users\<you>\.cargo\registry\...` and the repo:
-  `RUSTFLAGS="--remap-path-prefix=<cargo home>=cargo --remap-path-prefix=<repo>=gscode-installer"`.
+  `RUSTFLAGS="--remap-path-prefix=<cargo home>=cargo --remap-path-prefix=<repo>=bo3mt-installer"`.
 - Don't let the linker write the PDB's full path into the exe (`-C link-arg=/PDBALTPATH:%_PDB%`, or no debug info).
 - Find its bundle with `Bundle::embedded()`, and run with none in development (`Bundle::from_dir`).
 - Sign, if at all, after `xtask bundle`; appending to a signed exe breaks its signature.

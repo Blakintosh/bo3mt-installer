@@ -14,11 +14,11 @@ It follows the same philosophy as the apps: the job, done well, and nothing else
 
 ## Non-negotiables
 
-- **Never lose a Treyarch file.** Before overwriting anything we did not put there, copy it into a hidden `.gscode-backups` folder beside it (`<BO3>\bin\.gscode-backups\modlauncher.exe`). Uninstall restores it byte for byte, deletes the backup and removes the folder once it's empty (`docs/manual-uninstall.md`).
-- Only files `gsi-facts` (`originals.rs`) classifies as Treyarch's (known hash, Treyarch/Activision version info or signer) are backed up or replace a backup, including one Steam restored during a verify. Anything unrecognised is copied to `.gscode-backups\<name>.replaced-<timestamp>` and the user is told no original was found.
-- Receipts (`%LOCALAPPDATA%\gscode\installer\receipts\<id>.json`) are the only source of truth for what we installed. Uninstall touches nothing a receipt doesn't list, plus `<file>.old` left by an in-place update.
+- **Never lose a Treyarch file.** Before overwriting anything we did not put there, copy it into a hidden `.bo3mt-backups` folder beside it (`<BO3>\bin\.bo3mt-backups\modlauncher.exe`). Legacy `.gscode-backups` folders from older installs are still read on uninstall and automatically migrated to `.bo3mt-backups` on upgrade/reinstall. Uninstall restores originals byte for byte, deletes the backup and removes the folder once it's empty (`docs/manual-uninstall.md`).
+- Only files `gsi-facts` (`originals.rs`) classifies as Treyarch's (known hash, Treyarch/Activision version info or signer) are backed up or replace a backup, including one Steam restored during a verify. Anything unrecognised is copied to `.bo3mt-backups\<name>.replaced-<timestamp>` and the user is told no original was found.
+- Receipts (`%LOCALAPPDATA%\BO3ModTools\receipts\<hash>\<id>.json`, automatically migrated from legacy `%LOCALAPPDATA%\gscode\`) are the only source of truth for what we installed. Uninstall touches nothing a receipt doesn't list, plus `<file>.old` left by an in-place update.
 - Installing over a receipt that lists other files (another version, or Apex's other mode) puts those back first, so switching Apex between Replace and Alongside restores APE or removes `bin\Apex.exe`.
-- Bundles are appended at release time via `cargo xtask bundle`; binaries are never committed. A `.gscode-backups` folder is never packed or installed.
+- Bundles are appended at release time via `cargo xtask bundle`; binaries are never committed. Backup folders (`.bo3mt-backups`, `.gscode-backups`) are never packed or installed.
 - UI uses Titanium (`titanium-kit`) tokens and components on GPUI Kit (`rust/crates/gscode-setup`).
 
 ## Workspace (`rust/`)

@@ -1,6 +1,6 @@
-//! Release hygiene (from `scripts/build-setup.ps1`): nothing of this machine or of the closed-source research in a
-//! setup. The scan looks for path-shaped strings and our own names, which compressed bytes can't produce by chance
-//! (a bare `J:\` or `.pdb` can, so those aren't searched for), as Latin-1 and as UTF-16 at either alignment.
+//! Release hygiene: nothing of this machine or of the closed-source research in a setup. The scan looks for path-shaped
+//! strings and our own names, which compressed bytes can't produce by chance (a bare `J:\` or `.pdb` can, so those
+//! aren't searched for), as Latin-1 and as UTF-16 at either alignment.
 
 /// The strings no `<id>-setup.exe` may contain.
 pub fn forbidden(setup_id: &str) -> Vec<String> {
@@ -9,6 +9,7 @@ pub fn forbidden(setup_id: &str) -> Vec<String> {
         r":\Github\",
         r":\SteamLibrary\",
         r":\cargo-target\",
+        "bo3mt-installer.pdb",
         "gscode-installer.pdb",
         "gscode_setup.pdb",
         "gscode-setup.pdb",

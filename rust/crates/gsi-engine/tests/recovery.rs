@@ -288,9 +288,9 @@ fn inspect_repair_and_restore_across_both_backup_folders() {
         inspect.receipt.unwrap().file(&rel(SND_CONVERT)).unwrap().backup_path.as_deref(),
         Some("sound/.gscode-backups/snd_convert.exe")
     );
-    std::fs::remove_file(new).unwrap();
+    std::fs::remove_file(&new).unwrap();
     s.install(&us, "ultrasound", &game, &no_options()).unwrap();
-    assert!(old.is_file());
+    assert!(new.is_file() && !old.exists() && !old.parent().unwrap().exists());
     s.uninstall("ultrasound").unwrap();
     assert_eq!(diff(&before, &snapshot(&game)), "");
 }

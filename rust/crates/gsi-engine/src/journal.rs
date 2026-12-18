@@ -1,11 +1,10 @@
 //! The journal: every change an apply makes to the game folder and the receipts, written down before it is made, so an
 //! interruption anywhere leaves the old set or the new set after the next run.
 //!
-//! A replaced or deleted file is moved into a hidden `.gscode-journal` folder at the root it's under (same volume, so a
+//! A replaced or deleted file is moved into a hidden `.bo3mt-journal` folder at the root it's under (same volume, so a
 //! rename, which Windows allows for a running exe) rather than lost, and only deleted once the whole
 //! apply has committed. Recovery rolls an uncommitted journal back in reverse order (prev files back, created files
-//! and folders gone, receipts as they were), or finishes a committed one (prev files deleted). The C# setup recorded
-//! progress in the receipt but never rolled back files it had already swapped.
+//! and folders gone, receipts as they were), or finishes a committed one (prev files deleted).
 
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
@@ -16,7 +15,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::receipt::{Receipt, Store, write_atomic};
 
-pub const STASH: &str = ".gscode-journal";
+pub const STASH: &str = ".bo3mt-journal";
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(tag = "op", rename_all = "snake_case")]
@@ -116,7 +115,7 @@ impl<'a> Journal<'a> {
         self.set_aside(path)
     }
 
-    /// Files under `root` are stashed in `root\.gscode-journal`.
+    /// Files under `root` are stashed in `root\.bo3mt-journal`.
     pub fn add_root(&mut self, root: &Path) {
         if !self.roots.iter().any(|r| r == root) {
             self.roots.push(root.to_path_buf());
@@ -133,7 +132,7 @@ impl<'a> Journal<'a> {
     fn stash_for(&mut self, path: &Path) -> std::io::Result<PathBuf> {
         let root = self.roots.iter().filter(|r| path.starts_with(r)).max_by_key(|r| r.as_os_str().len()).cloned();
         let name = path.file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or_default();
-        let Some(root) = root else { return Ok(free(&path.with_file_name(format!("{name}.gscode-prev")))) };
+        let Some(root) = root else { return Ok(free(&path.with_file_name(format!("{name}.bo3mt-prev")))) };
         let stash = root.join(STASH);
         if !self.log.stashes.contains(&stash) {
             self.log.stashes.push(stash.clone());

@@ -428,11 +428,21 @@ fn upgrade_from_a_hand_deployed_folder_with_v1_receipts() {
     assert_eq!(opens(&us), State::Reset);
     s.install(&us, "ultrasound", &game, &no_options()).unwrap();
     assert!(
-        s.engine.originals.is_treyarch(&path(&game, "sound/.gscode-backups/snd_convert.exe"), None),
-        "Treyarch originals still held"
+        s.engine.originals.is_treyarch(&path(&game, "sound/.bo3mt-backups/snd_convert.exe"), None),
+        "Treyarch originals migrated to .bo3mt-backups"
     );
+    assert!(
+        s.engine.originals.is_treyarch(&path(&game, "sound/.bo3mt-backups/libFLAC.dll"), None),
+        "libFLAC original migrated to .bo3mt-backups"
+    );
+    assert!(!path(&game, "sound/.gscode-backups").exists(), "empty legacy backups folder removed");
     assert!(s.local.join(format!("gscode/installer/receipts/ultrasound.json{}", gsi_engine::MIGRATED)).is_file());
     s.install(&bb, "blackbird", &game, &no_options()).unwrap();
+    assert!(
+        s.engine.originals.is_treyarch(&path(&game, "bin/.bo3mt-backups/modlauncher.exe"), None),
+        "Blackbird original migrated to .bo3mt-backups"
+    );
+    assert!(!path(&game, "bin/.gscode-backups").exists(), "empty legacy bin backups folder removed");
     s.install(&apex, "apex", &game, &no_options()).unwrap();
     assert_eq!(s.engine.receipt(&id("apex")).unwrap().unwrap().options["mode"], "alongside", "Blackbird present");
     assert!(
@@ -489,4 +499,78 @@ fn steam_verify_over_everything() {
     for r in [LAUNCHER, SND_CONVERT, LIBFLAC, APE] {
         assert!(same_bytes(&path(&game, r), &original(r, 2)), "{r}: the verified Treyarch file is in place");
     }
+}
+
+/// Legacy `.gscode-backups` folders stay compatible on direct uninstall and migrate to `.bo3mt-backups` on upgrade,
+/// without touching another product's backup in the same folder. A legacy `gscode/setup/journal.json` also recovers.
+#[test]
+fn legacy_gscode_backups_migrate_and_uninstall_and_legacy_journal_recovers() {
+    let s = Fixture::new();
+    let game = s.game("legacy-backups-migrate");
+    let bb_old = product("blackbird", "0.9.0", 0);
+    let bb_new = product("blackbird", "1.0.0", 0);
+    let apex_old = apex_for_stand_ins("0.9.0");
+    let sha = |r: &Release, p: &str| r.hash(&rel(p)).unwrap().to_uppercase();
+
+    // Simulate two products previously installed into bin/.gscode-backups/ with v1 receipts.
+    write(&game, "bin/.gscode-backups/modlauncher.exe", &original(LAUNCHER, 1));
+    write(&game, LAUNCHER, &payload_bytes(&bb_old, LAUNCHER));
+    write(&game, STEAM_DLL, &payload_bytes(&bb_old, STEAM_DLL));
+    v1(
+        &s.local,
+        "blackbird",
+        "0.9.0",
+        &game,
+        &format!(
+            r#"{{"Path":"bin\\modlauncher.exe","Sha256":"{}","BackedUp":true,"BackupSha256":"{}","BackupPath":"bin\\.gscode-backups\\modlauncher.exe"}},{{"Path":"bin\\steam\\steam_api64.dll","Sha256":"{}","BackedUp":false}}"#,
+            sha(&bb_old, LAUNCHER),
+            gsi_facts::sha256_bytes(&original(LAUNCHER, 1)),
+            sha(&bb_old, STEAM_DLL)
+        ),
+        "",
+    );
+
+    write(&game, "bin/.gscode-backups/asseteditor_modtools.exe", &original(APE, 1));
+    write(&game, APE, &payload_bytes(&apex_old, APEX_EXE));
+    v1(
+        &s.local,
+        "apex",
+        "0.9.0",
+        &game,
+        &format!(
+            r#"{{"Path":"bin\\asseteditor_modtools.exe","Sha256":"{}","BackedUp":true,"BackupSha256":"{}","BackupPath":"bin\\.gscode-backups\\asseteditor_modtools.exe"}}"#,
+            sha(&apex_old, APEX_EXE),
+            gsi_facts::sha256_bytes(&original(APE, 1)),
+        ),
+        "",
+    );
+
+    // Upgrade Blackbird: its backup migrates to bin/.bo3mt-backups, while Apex's stays in bin/.gscode-backups.
+    s.install(&bb_new, "blackbird", &game, &no_options()).unwrap();
+    assert!(same_bytes(&path(&game, "bin/.bo3mt-backups/modlauncher.exe"), &original(LAUNCHER, 1)));
+    assert!(!path(&game, "bin/.gscode-backups/modlauncher.exe").exists());
+    assert!(same_bytes(&path(&game, "bin/.gscode-backups/asseteditor_modtools.exe"), &original(APE, 1)));
+    let bb_receipt = s.engine.receipt(&id("blackbird")).unwrap().unwrap();
+    assert_eq!(
+        bb_receipt.file(&rel(LAUNCHER)).unwrap().backup_path.as_deref(),
+        Some("bin/.bo3mt-backups/modlauncher.exe")
+    );
+
+    // Uninstall Apex directly while its backup is still in bin/.gscode-backups: original is restored and the now-empty
+    // legacy folder is removed.
+    s.uninstall("apex").unwrap();
+    assert!(same_bytes(&path(&game, APE), &original(APE, 1)));
+    assert!(!path(&game, "bin/.gscode-backups").exists());
+
+    // Uninstall Blackbird: restores from bin/.bo3mt-backups and cleans up bin/.bo3mt-backups too.
+    s.uninstall("blackbird").unwrap();
+    assert!(same_bytes(&path(&game, LAUNCHER), &original(LAUNCHER, 1)));
+    assert!(!path(&game, "bin/.bo3mt-backups").exists());
+
+    // A leftover legacy journal under gscode/setup/journal.json is recovered and removed.
+    let legacy_journal = s.local.join("gscode/setup/journal.json");
+    std::fs::create_dir_all(legacy_journal.parent().unwrap()).unwrap();
+    std::fs::write(&legacy_journal, r#"{"committed":false,"ops":[],"stashes":[]}"#).unwrap();
+    assert!(s.engine.recover().unwrap());
+    assert!(!legacy_journal.exists());
 }
