@@ -1,0 +1,18 @@
+[package]
+name = "gsi-resolve"
+description = "The pure resolver: catalogue + machine facts + request -> plan, conflicts and recommendations. No IO."
+edition.workspace = true
+version.workspace = true
+publish.workspace = true
+license.workspace = true
+
+[dependencies]
+gsi-manifest.workspace = true
+semver.workspace = true
+serde.workspace = true
+
+[dev-dependencies]
+serde_json.workspace = true
+
+[lints]
+workspace = true

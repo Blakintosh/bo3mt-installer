@@ -1,0 +1,15 @@
+[package]
+name = "gsi-manifest"
+description = "The gscode.components/0 manifest: types, parsing, glob expansion and validation. Pure, no IO."
+edition.workspace = true
+version.workspace = true
+publish.workspace = true
+license.workspace = true
+
+[dependencies]
+semver.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+
+[lints]
+workspace = true

@@ -1,0 +1,5 @@
+{ "schema": "gscode.components/0", "release": "dragon", "repo": "Blakintosh/dragon-releases", "about": "Test fixture: a product released before manifests existed, as a component, from Products.cs and docs/release-contract.md. Its release zip carries no manifest, so the setup supplies this one.",
+  "components": [{ "id": "dragon", "name": "Dragon", "summary": "A faster linker for your maps and mods. Blackbird runs it.",
+    "provides": ["link.tessellation", "link.tessellation.material-controls"],
+    "busy": ["dragon.exe", "modlauncher.exe"],
+    "files": [{ "path": "bin/dragon.exe" }] }] }

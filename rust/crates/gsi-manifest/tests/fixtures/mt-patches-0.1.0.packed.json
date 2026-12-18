@@ -1,0 +1,136 @@
+{
+  "schema": "gscode.components/0",
+  "release": "mt-patches",
+  "repo": "Blakintosh/bo3-mt-patches",
+  "about": "What an installer installs, per component. Paths are relative to the BO3 folder. Every component in a release shares its version (version.h). release.ps1 copies this into the release zip as mtpatches.json, with the version and each file's size and SHA-256 filled in. The schema is described in gscode-installer's design (components, capabilities, receipts).",
+  "proxyRule": "A file with \"proxyFor\" is a shim that forwards every export to the file named there. Before placing the shim, copy the current file (it must match one of \"originals\") to the proxyFor name and back it up as usual; keep the pair together; on uninstall restore the original under its own name and delete the copy. The shim without its original stops the tool from starting. A current file that matches neither an original nor this release is someone else's proxy: never replace it silently.",
+  "components": [
+    {
+      "id": "mtp-linker",
+      "name": "Linker hook",
+      "summary": "Lets the stock linker load linker plugins from bin\\mtpatches\\linker. On its own it changes nothing.",
+      "provides": [
+        "mtp.linker-host@1"
+      ],
+      "targets": [
+        {
+          "tool": "bin/linker_modtools.exe",
+          "sha256": "ed408aa97f323c931032233a663e6ddfb7cb68d7111be0197e94e28c123186d0",
+          "note": "the January 2020 Steam build"
+        }
+      ],
+      "busy": [
+        "linker_modtools.exe"
+      ],
+      "files": [
+        {
+          "path": "bin/jansson64r.dll",
+          "proxyFor": "bin/jansson64r_orig.dll",
+          "originals": [
+            {
+              "sha256": "dc46621eeb1448d1735d47debd0bebcd067702dfcdaf15bd0cdcd16e4007a9d0",
+              "size": 51200
+            }
+          ],
+          "size": 155648,
+          "sha256": "85ce2c981c8794b31f236188f13ac0fb3be3735560005989ede6e5548f4b52f6"
+        }
+      ],
+      "conflicts": [
+        {
+          "file": "bin/jansson64r.dll",
+          "what": "another linker hook (any jansson64r.dll that is neither a listed original nor this release's host)",
+          "why": "replacing someone else's proxy drops whatever it does; it is kept and this component doesn't install"
+        }
+      ]
+    },
+    {
+      "id": "mtp-linker-tessellation",
+      "name": "Stock linker support for tessellation",
+      "summary": "Tessellated techsets link and draw when the stock linker links. Not required when Dragon links. On by default; \"tessellation\": false in a map's linker.json turns it off.",
+      "provides": [
+        "link.tessellation"
+      ],
+      "requires": [
+        {
+          "capability": "mtp.linker-host@1"
+        }
+      ],
+      "busy": [
+        "linker_modtools.exe"
+      ],
+      "files": [
+        {
+          "path": "bin/mtpatches/linker/tessellation.dll",
+          "size": 105472,
+          "sha256": "a1c090b8dd01e4204faeaf5ebaed343a7180bed29f90b629fc471e5bd86fca15"
+        }
+      ]
+    },
+    {
+      "id": "mtp-cod2map",
+      "name": "Map compiler hook",
+      "summary": "Lets cod2map load compiler plugins from bin\\mtpatches\\cod2map. On its own it changes nothing.",
+      "provides": [
+        "mtp.cod2map-host@1"
+      ],
+      "targets": [
+        {
+          "tool": "bin/cod2map64.exe",
+          "sha256": "201a6b31072f74cfacab944014d446185570608e37e556132cc00db3f9db8efd",
+          "peTimestamp": "0x5df4499b",
+          "note": "the January 2020 Steam build; the host checks the timestamp and image size itself"
+        }
+      ],
+      "busy": [
+        "cod2map64.exe",
+        "linker_modtools.exe",
+        "AssetEditor_modtools.exe"
+      ],
+      "files": [
+        {
+          "path": "bin/ispc_texcomp64r.dll",
+          "proxyFor": "bin/ispc_texcomp64r_orig.dll",
+          "originals": [
+            {
+              "sha256": "68936179e6f2c5a6832600ae21f24f423f4e12581a3cd81d57be498bbc573f31",
+              "size": 839680
+            }
+          ],
+          "size": 155136,
+          "sha256": "e2c429cf1faec36cf767d4ac8bd497d69f64ee0315d8069e5dac6b8c1236e90e"
+        }
+      ]
+    },
+    {
+      "id": "mtp-cod2map-tess-collision",
+      "name": "Bullet collision for tessellation",
+      "summary": "Bullets hit the displaced surface of tessellated patches; movement keeps the flat patch. On by default; {\"collision\": false} under \"tessellation\" in a map's linker.json turns it off.",
+      "provides": [
+        "compile.tess-collision"
+      ],
+      "requires": [
+        {
+          "capability": "mtp.cod2map-host@1"
+        }
+      ],
+      "busy": [
+        "cod2map64.exe"
+      ],
+      "files": [
+        {
+          "path": "bin/mtpatches/cod2map/tessellation.dll",
+          "size": 189440,
+          "sha256": "9edbbecda95ade44bee46d38619e2099792c8647ee03e119503bfca59e3b93f2"
+        },
+        {
+          "path": "source_data/tess_shot.gdt",
+          "after": "gdtdb-update",
+          "size": 883755,
+          "sha256": "7defc4b5106ea552f63b67c0bb417b16e0020428b0fb70d3bddc2a58791bb621"
+        }
+      ]
+    }
+  ],
+  "version": "0.1.0"
+}

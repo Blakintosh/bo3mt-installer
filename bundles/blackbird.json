@@ -1,0 +1,9 @@
+{
+  "schema": "gscode.bundle/0",
+  "id": "blackbird",
+  "title": "Blackbird",
+  "summary": "A faster launcher for building, running and publishing your mods.",
+  "icon": "blackbird",
+  "roots": ["blackbird"],
+  "releases": ["blackbird"]
+}

@@ -1,0 +1,30 @@
+{
+  "schema": "gscode.components/0",
+  "release": "tess-topology",
+  "repo": "Blakintosh/mt-plugins",
+  "about": "What an installer installs for TessTopology. Paths are relative to the BO3 folder. The version is api.version in TessTopology.c.",
+  "components": [
+    {
+      "id": "tess-topology",
+      "name": "Preview in Radiant and APE",
+      "summary": "Tessellated surfaces draw, displaced, in Radiant and APE, with Radiant's selection overlay following the displaced surface. Without it they don't draw in the editors.",
+      "provides": ["editor.tess-preview"],
+      "requires": [
+        { "external": "mtplugins", "detect": "bin/plugins/RadiantPlugins.dll" },
+        { "capability": "shaders.tessellation@1", "why": "the overlay shaders displace exactly like blak-tessellation 1.x's domain shaders" }
+      ],
+      "targets": [
+        { "note": "the July 2024 Radiant and APE builds; the plugin checks the bytes it patches and does nothing on any other build, so the installer doesn't fingerprint them" }
+      ],
+      "busy": ["radiant_modtools.exe", "AssetEditor_modtools.exe"],
+      "files": [
+        { "path": "bin/plugins/TessTopology/TessTopology.dll" },
+        { "path": "bin/plugins/TessTopology/TessOverlayWire.cso" },
+        { "path": "bin/plugins/TessTopology/TessOverlayWireBlend.cso" },
+        { "path": "bin/plugins/TessTopology/TessOverlayWireBlend2.cso" },
+        { "path": "bin/plugins/TessTopology/TessOverlayWireBlend3.cso" },
+        { "path": "bin/plugins/TessTopology/TessOverlayWireBlend4.cso" }
+      ]
+    }
+  ]
+}

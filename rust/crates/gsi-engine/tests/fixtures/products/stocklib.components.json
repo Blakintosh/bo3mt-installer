@@ -1,0 +1,8 @@
+{ "schema": "gscode.components/0", "release": "stocklib", "repo": "Blakintosh/stocklib-releases", "about": "Test fixture: a product released before manifests existed, as a component, from Products.cs and docs/release-contract.md. Its release zip carries no manifest, so the setup supplies this one.",
+  "components": [{ "id": "stocklib", "name": "Stock Library",
+    "summary": "Find and reuse the stock Black Ops III assets in your maps, from Apex and Radiant.",
+    "busy": ["stocklib.exe", "radiant_modtools.exe", "Apex.exe", "modlauncher.exe"],
+    "files": [
+      { "path": "bin/stocklib/stocklib.exe" },
+      { "path": "bin/plugins/StockLibrary/StockLibrary.dll", "when": { "exists": "bin/plugins/RadiantPlugins.dll" } },
+      { "path": "bin/plugins/StockLibrary/StockLibrary.ini", "when": { "exists": "bin/plugins/RadiantPlugins.dll" }, "keep": true } ] }] }

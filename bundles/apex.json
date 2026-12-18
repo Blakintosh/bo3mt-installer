@@ -1,0 +1,9 @@
+{
+  "schema": "bo3mt.bundle/0",
+  "id": "apex",
+  "title": "Apex",
+  "summary": "Edit GDT assets with live previews.",
+  "icon": "apex",
+  "roots": ["apex"],
+  "releases": ["apex"]
+}

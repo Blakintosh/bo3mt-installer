@@ -1,0 +1,9 @@
+{
+  "schema": "gscode.bundle/0",
+  "id": "dragon",
+  "title": "Dragon",
+  "summary": "A faster linker for your maps and mods. Blackbird runs it.",
+  "icon": "dragon",
+  "roots": ["dragon"],
+  "releases": ["dragon"]
+}

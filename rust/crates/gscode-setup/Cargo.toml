@@ -1,0 +1,69 @@
+[package]
+name = "gscode-setup"
+description = "BO3 Mod Tools Setup (bo3mt-setup): the one window that installs, updates and removes a bundle's components."
+edition.workspace = true
+version.workspace = true
+publish.workspace = true
+license.workspace = true
+
+# The package keeps its name so `cargo build -p gscode-setup`, chase.toml and xtask callers are unchanged; it builds
+# BO3 Mod Tools Setup as bo3mt-setup.exe, and as gscode-setup.exe for anything that still names that file.
+[[bin]]
+name = "bo3mt-setup"
+path = "src/main.rs"
+
+[[bin]]
+name = "gscode-setup"
+path = "src/legacy_main.rs"
+
+[dependencies]
+gsi-manifest.workspace = true
+gsi-resolve.workspace = true
+gsi-facts.workspace = true
+gsi-engine = { path = "../gsi-engine" }
+gsi-bundle = { path = "../gsi-bundle" }
+serde.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+# Same rev and gpui-kit pin as apex-public/rust and titanium-kit, so the design system and harness match.
+gpui-kit = { version = "=1.0.0", default-features = false, features = ["assets", "gpui-pre"] }
+titanium = { git = "https://github.com/Blakintosh/titanium-kit", rev = "7e4fb35a773c045d0a2b65517430356b76eb6bcf" }
+winx = { git = "https://github.com/Blakintosh/titanium-kit", rev = "7e4fb35a773c045d0a2b65517430356b76eb6bcf" }
+chase = { git = "https://github.com/Blakintosh/titanium-kit", rev = "7e4fb35a773c045d0a2b65517430356b76eb6bcf", optional = true, features = ["inspect"] }
+
+[dev-dependencies]
+tempfile.workspace = true
+zip.workspace = true
+# The headless window the view tests drive (tests/view.rs).
+gpui-kit = { version = "=1.0.0", default-features = false, features = ["assets", "gpui-pre", "test-support"] }
+# The tests use the fixtures the stories use.
+gscode-setup = { path = ".", features = ["fixtures"] }
+
+[build-dependencies]
+embed-resource = "3"
+
+[features]
+# Debug builds for agents: the Chase probe with tree, shots and input, and the stories over the fixtures.
+chase = ["dep:chase", "titanium/test-support", "fixtures"]
+# The machine states the tests and stories start from.
+fixtures = []
+
+[lints.rust]
+unsafe_code = "deny"
+unused_must_use = "deny"
+rust_2018_idioms = { level = "deny", priority = -1 }
+# GPUI signatures are written `Context<Self>` everywhere (as in Blackbird).
+elided_lifetimes_in_paths = "allow"
+
+[lints.clippy]
+disallowed_methods = "deny"
+disallowed_types = "deny"
+unwrap_used = "deny"
+expect_used = "deny"
+panic = "deny"
+todo = "deny"
+unimplemented = "deny"
+dbg_macro = "deny"
+print_stdout = "deny"
+print_stderr = "deny"
+too_many_lines = "warn"

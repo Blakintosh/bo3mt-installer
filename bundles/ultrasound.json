@@ -1,0 +1,9 @@
+{
+  "schema": "gscode.bundle/0",
+  "id": "ultrasound",
+  "title": "Ultrasound",
+  "summary": "Faster sound linking, with long-standing snd_convert bugs fixed.",
+  "icon": "ultrasound",
+  "roots": ["ultrasound"],
+  "releases": ["ultrasound"]
+}

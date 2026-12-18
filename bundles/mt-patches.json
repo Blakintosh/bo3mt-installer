@@ -1,0 +1,9 @@
+{
+  "schema": "gscode.bundle/0",
+  "id": "mt-patches",
+  "title": "Mod Tools patches",
+  "summary": "Hooks that let the stock linker and map compiler load plugins, and the tessellation plugins for each.",
+  "icon": "mt-patches",
+  "roots": ["mtp-linker", "mtp-linker-tessellation", "mtp-cod2map", "mtp-cod2map-tess-collision"],
+  "releases": ["mt-patches"]
+}

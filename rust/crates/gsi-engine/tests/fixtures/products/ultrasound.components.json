@@ -1,0 +1,5 @@
+{ "schema": "gscode.components/0", "release": "ultrasound", "repo": "Blakintosh/ultrasound", "about": "Test fixture: a product released before manifests existed, as a component, from Products.cs and docs/release-contract.md. Its release zip carries no manifest, so the setup supplies this one.",
+  "components": [{ "id": "ultrasound", "name": "Ultrasound",
+    "summary": "Faster sound linking, with long-standing snd_convert bugs fixed.",
+    "busy": ["snd_convert.exe", "linker_modtools.exe"],
+    "files": [{ "path": "sound/snd_convert.exe" }, { "path": "sound/libFLAC.dll" }] }] }

@@ -1,0 +1,29 @@
+# Both library crates are pure: they take bytes, file lists and facts as arguments and return data. The engine (P2)
+# does the IO. Same rules as blackbird-public's bb-core tier.
+allow-unwrap-in-tests = true
+allow-expect-in-tests = true
+allow-panic-in-tests = true
+too-many-lines-threshold = 100
+
+disallowed-methods = [
+  { path = "std::fs::read",              reason = "pure crate: take bytes or strings as arguments" },
+  { path = "std::fs::read_to_string",    reason = "pure crate" },
+  { path = "std::fs::write",             reason = "pure crate: return data and let the engine write it" },
+  { path = "std::fs::read_dir",          reason = "pure crate: take a file list" },
+  { path = "std::fs::metadata",          reason = "pure crate" },
+  { path = "std::fs::File::open",        reason = "pure crate" },
+  { path = "std::fs::File::create",      reason = "pure crate" },
+  { path = "std::path::Path::exists",    reason = "pure crate: existence is a fact" },
+  { path = "std::process::Command::new", reason = "pure crate: return a plan, don't run it" },
+  { path = "std::thread::spawn",         reason = "pure crate" },
+  { path = "std::thread::sleep",         reason = "pure crate" },
+  { path = "std::env::var",              reason = "the caller reads the environment" },
+  { path = "std::env::current_dir",      reason = "paths are arguments" },
+  { path = "std::time::Instant::now",    reason = "take time as an argument" },
+  { path = "std::time::SystemTime::now", reason = "take time as an argument" },
+]
+
+disallowed-types = [
+  { path = "std::fs::File",       reason = "pure crate" },
+  { path = "std::process::Child", reason = "pure crate" },
+]

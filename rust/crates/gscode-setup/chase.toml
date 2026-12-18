@@ -1,0 +1,12 @@
+# How Chase (from titanium-kit) builds and starts BO3 Mod Tools Setup (bo3mt-setup). From this folder:
+#   cargo build -p gscode-setup -p chase --features gscode-setup/chase
+#   chase launch app                 opens the `fresh` story; then `chase set story <name>` (src/stories.rs)
+#   chase tree / chase shot / chase click 'role:button "Install"'
+# Stories never run a job, so nothing here touches a game folder or receipts.
+
+[app]
+exe = "bo3mt-setup"
+build = ["cargo", "build", "-q", "-p", "gscode-setup", "-p", "chase", "--features", "gscode-setup/chase"]
+
+[env]
+BO3MT_SETUP_STORY = "fresh"

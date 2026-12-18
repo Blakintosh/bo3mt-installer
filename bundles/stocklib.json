@@ -1,0 +1,9 @@
+{
+  "schema": "gscode.bundle/0",
+  "id": "stocklib",
+  "title": "Stock Library",
+  "summary": "Find and reuse the stock Black Ops III assets in your maps, from Apex and Radiant.",
+  "icon": "stocklib",
+  "roots": ["stocklib"],
+  "releases": ["stocklib"]
+}

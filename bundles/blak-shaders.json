@@ -1,0 +1,9 @@
+{
+  "schema": "gscode.bundle/0",
+  "id": "blak-shaders",
+  "title": "Blak Shaders",
+  "summary": "Parallax, tessellation and frosted glass for your maps and mods, with the tool patches tessellation needs.",
+  "icon": "blak-shaders",
+  "roots": ["blak-parallax", "blak-tessellation", "blak-frosted-glass"],
+  "releases": ["blak-shaders", "mt-patches", "tess-topology"]
+}

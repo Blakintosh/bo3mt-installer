@@ -1,0 +1,11 @@
+{ "schema": "gscode.components/0", "release": "apex", "repo": "Blakintosh/apex", "about": "Test fixture: a product released before manifests existed, as a component, from Products.cs and docs/release-contract.md. Its release zip carries no manifest, so the setup supplies this one.",
+  "components": [{ "id": "apex", "name": "Apex", "summary": "Edit GDT assets with live previews.",
+    "busy": ["Apex.exe", "asseteditor_modtools.exe"],
+    "options": [{ "id": "mode", "values": ["replace", "alongside"],
+      "why": "Replace installs Apex as the Asset Property Editor (APE is backed up); alongside installs bin/Apex.exe, which Blackbird opens.",
+      "defaults": [
+        { "when": { "productName": { "path": "bin/modlauncher.exe", "is": "Blackbird" } }, "value": "alongside" },
+        { "value": "replace" } ] }],
+    "files": [
+      { "path": "bin/asseteditor_modtools.exe", "source": "bin/Apex.exe", "when": { "option": { "id": "mode", "is": "replace" } } },
+      { "path": "bin/Apex.exe", "when": { "option": { "id": "mode", "is": "alongside" } } } ] }] }

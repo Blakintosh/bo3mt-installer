@@ -1,0 +1,452 @@
+{
+  "schema": "gscode.components/0",
+  "release": "blak-shaders",
+  "repo": "Blakintosh/bo3-shaders",
+  "about": "What an installer installs, per component. Paths are relative to the BO3 folder and are where sync.sh puts each file: shaders/ into both shader sets, deps/<set>/ into its own set, techsets/ into both techset sets. A * matches any run of characters, slashes included. Every component shares the release version (VERSION). release.ps1 checks that every installed file belongs to exactly one component, then writes blak-shaders.json into the zip with the version and each file's path, size and SHA-256.",
+  "components": [
+    {
+      "id": "blak-shader-common",
+      "name": "Shared shader headers",
+      "summary": "The transforms, skinning, constant buffers and forward lighting every Blak shader includes. Comes with any shader that needs it.",
+      "provides": [
+        "shaders.blak-common@1"
+      ],
+      "files": [
+        {
+          "path": "share/raw/shaders_stable/blak/blak_common_stable.h",
+          "size": 7353,
+          "sha256": "c45855b038e5df53fe4cef4d4b22a4b0db8da9cfa3f3418109d3da05d56748d4"
+        },
+        {
+          "path": "share/raw/shaders_stable/blak/blak_common_structures_stable.h",
+          "size": 775,
+          "sha256": "e92ac648a6121419ed4803b60384f26c65a83d9897da92c2f5b2c92486902839"
+        },
+        {
+          "path": "share/raw/shaders_stable/blak/blak_common.h",
+          "size": 2940,
+          "sha256": "29f50df4eab306a1ea50f2b119c6d781ae8489b91d78dc3146e7912bc3649d73"
+        },
+        {
+          "path": "share/raw/shaders_stable_toolsgfx/blak/blak_common_structures_toolsgfx.h",
+          "size": 7031,
+          "sha256": "ec2d8e06a1d8e0dd6396e82da6a9f7074ab47e2dc0cf3b9f680f1941e0d4b146"
+        },
+        {
+          "path": "share/raw/shaders_stable_toolsgfx/blak/blak_common_toolsgfx.h",
+          "size": 1802,
+          "sha256": "07ebb7d8f775e5212e5b2dbeb05cae03b0623ee67e9514e1beafde6e93a805b4"
+        },
+        {
+          "path": "share/raw/shaders_stable_toolsgfx/blak/blak_common.h",
+          "size": 2940,
+          "sha256": "29f50df4eab306a1ea50f2b119c6d781ae8489b91d78dc3146e7912bc3649d73"
+        },
+        {
+          "path": "share/raw/shaders_stable/blak/blak_dual_quaternion_skinning.h",
+          "size": 3993,
+          "sha256": "e091415fe2c197fb247cd15be5ea408a4125cdbd8bd62307e4932e2d2a30a7df"
+        },
+        {
+          "path": "share/raw/shaders_stable_toolsgfx/blak/blak_dual_quaternion_skinning.h",
+          "size": 3991,
+          "sha256": "0e32568deb44bef46b1dcfe78f5ee59cf8ac12e68a72240982f58c650db14018"
+        },
+        {
+          "path": "share/raw/shaders_stable/blak/blak_linear_blend_skinning.h",
+          "size": 1719,
+          "sha256": "874b413a2787772eabfe9a917ddc1b38413413368fda32eda194ba3993fb6771"
+        },
+        {
+          "path": "share/raw/shaders_stable_toolsgfx/blak/blak_linear_blend_skinning.h",
+          "size": 1788,
+          "sha256": "b8d2a613765567d7a03b05780f09855a72098db9271494042125da24c4f87c21"
+        },
+        {
+          "path": "share/raw/shaders_stable/blak/blak_quaternion.h",
+          "size": 2366,
+          "sha256": "5ae63619eccd172cb0d6ad7fb2c6c505e02cdc5af4d6413fbccdbe885754f694"
+        },
+        {
+          "path": "share/raw/shaders_stable_toolsgfx/blak/blak_quaternion.h",
+          "size": 2366,
+          "sha256": "5ae63619eccd172cb0d6ad7fb2c6c505e02cdc5af4d6413fbccdbe885754f694"
+        },
+        {
+          "path": "share/raw/shaders_stable/blak/blak_lighting.h",
+          "size": 27251,
+          "sha256": "f8e685e0a39d9d001e3182f4cffc8af3e947c1468089a7d41e928fb08092b264"
+        },
+        {
+          "path": "share/raw/shaders_stable_toolsgfx/blak/blak_lighting.h",
+          "size": 27251,
+          "sha256": "f8e685e0a39d9d001e3182f4cffc8af3e947c1468089a7d41e928fb08092b264"
+        }
+      ]
+    },
+    {
+      "id": "blak-parallax",
+      "name": "Parallax",
+      "summary": "lit_advanced_fullspec_parallax: parallax occlusion mapping on world geometry and models. Needs no tool patches.",
+      "provides": [
+        "shaders.parallax@1"
+      ],
+      "requires": [
+        {
+          "component": "blak-shader-common"
+        }
+      ],
+      "files": [
+        {
+          "path": "share/raw/shaders_stable/blak/blak_gbuffer_ps_lit_parallax.hlsl",
+          "size": 9328,
+          "sha256": "46c2c9ec0c0ee05a73870669272890e91389a2ec16839d602167ae0ffed668fa"
+        },
+        {
+          "path": "share/raw/shaders_stable_toolsgfx/blak/blak_gbuffer_ps_lit_parallax.hlsl",
+          "size": 9328,
+          "sha256": "46c2c9ec0c0ee05a73870669272890e91389a2ec16839d602167ae0ffed668fa"
+        },
+        {
+          "path": "share/raw/shaders_stable/blak/blak_gbuffer_vs_lit_parallax.hlsl",
+          "size": 2973,
+          "sha256": "ffa315b79a604cae29d3834a92087358451ad4d93b1167aef83144217b302e51"
+        },
+        {
+          "path": "share/raw/shaders_stable_toolsgfx/blak/blak_gbuffer_vs_lit_parallax.hlsl",
+          "size": 2973,
+          "sha256": "ffa315b79a604cae29d3834a92087358451ad4d93b1167aef83144217b302e51"
+        },
+        {
+          "path": "share/raw/shaders_stable/blak/gbuffer_vs_lit_tools.h",
+          "size": 3251,
+          "sha256": "1d79c07c71235889f71d756b7df1cb5a7d6ba3e91a083f0ce97c178c09f87916"
+        },
+        {
+          "path": "share/raw/shaders_stable_toolsgfx/blak/gbuffer_vs_lit_tools.h",
+          "size": 3251,
+          "sha256": "1d79c07c71235889f71d756b7df1cb5a7d6ba3e91a083f0ce97c178c09f87916"
+        },
+        {
+          "path": "share/raw/shaders_stable/blak/tess_triplanar.h",
+          "size": 3460,
+          "sha256": "401c9015c1428cf5873846d5fa93fa61e545ab1e095e134cdff281671df99a14"
+        },
+        {
+          "path": "share/raw/shaders_stable_toolsgfx/blak/tess_triplanar.h",
+          "size": 3460,
+          "sha256": "401c9015c1428cf5873846d5fa93fa61e545ab1e095e134cdff281671df99a14"
+        },
+        {
+          "path": "share/raw/techsetdefs_stable/include/blak_parallax_base.techsetdef",
+          "size": 712,
+          "sha256": "69a6a1314db8a6bd364539d11c43c6b855a53a0c391f3b511618f6493e73b770"
+        },
+        {
+          "path": "share/raw/techsetdefs_stable_toolsgfx/include/blak_parallax_base.techsetdef",
+          "size": 712,
+          "sha256": "69a6a1314db8a6bd364539d11c43c6b855a53a0c391f3b511618f6493e73b770"
+        },
+        {
+          "path": "share/raw/techsetdefs_stable/geometry_advanced/lit_advanced_fullspec_parallax.techsetdef",
+          "size": 1558,
+          "sha256": "779a28419a8ba0cd6128f422bb1378007b5f0fd419e32355f013978c4cd3610f"
+        },
+        {
+          "path": "share/raw/techsetdefs_stable_toolsgfx/geometry_advanced/lit_advanced_fullspec_parallax.techsetdef",
+          "size": 1558,
+          "sha256": "779a28419a8ba0cd6128f422bb1378007b5f0fd419e32355f013978c4cd3610f"
+        }
+      ]
+    },
+    {
+      "id": "blak-tessellation",
+      "name": "Tessellation",
+      "summary": "Surfaces that tessellate and displace up close (parallax, two-layer and 2-4 layer blends) and the decals that follow them.",
+      "provides": [
+        "shaders.tessellation@1"
+      ],
+      "requires": [
+        {
+          "component": "blak-shader-common"
+        },
+        {
+          "component": "blak-parallax"
+        },
+        {
+          "capability": "link.tessellation",
+          "why": "the stock linker drops tessellated draws without it; Dragon or the bo3-mt-patches linker plugin provides it"
+        },
+        {
+          "capability": "compile.tess-collision",
+          "why": "bullets hit the flat patch, not the displaced surface, without it"
+        }
+      ],
+      "recommends": [
+        {
+          "capability": "editor.tess-preview",
+          "why": "tessellated surfaces don't draw in Radiant and APE without TessTopology"
+        },
+        {
+          "capability": "link.tessellation.material-controls",
+          "why": "spacing, near and far as material settings need Dragon to link the map"
+        }
+      ],
+      "files": [
+        {
+          "path": "share/raw/shaders_stable/blak/blak_tess_common.hlsl",
+          "size": 17629,
+          "sha256": "a75f18c2c8ba05bca5934a618062c47732c8c831cca36f3cb03126a16ec21957"
+        },
+        {
+          "path": "share/raw/shaders_stable_toolsgfx/blak/blak_tess_common.hlsl",
+          "size": 17629,
+          "sha256": "a75f18c2c8ba05bca5934a618062c47732c8c831cca36f3cb03126a16ec21957"
+        },
+        {
+          "path": "share/raw/shaders_stable/blak/tess_blend.h",
+          "size": 4798,
+          "sha256": "8de8e83d14ca28010102167fa9ca610c0f18646eddf9dc00499601ea0596b690"
+        },
+        {
+          "path": "share/raw/shaders_stable_toolsgfx/blak/tess_blend.h",
+          "size": 4798,
+          "sha256": "8de8e83d14ca28010102167fa9ca610c0f18646eddf9dc00499601ea0596b690"
+        },
+        {
+          "path": "share/raw/shaders_stable/blak/blak_gbuffer_ps_lit_blend.hlsl",
+          "size": 12605,
+          "sha256": "b12e3e611cd314faea9e02631fbbaf93cc9b92d5a2a79db618b8248490e9bf77"
+        },
+        {
+          "path": "share/raw/shaders_stable_toolsgfx/blak/blak_gbuffer_ps_lit_blend.hlsl",
+          "size": 12605,
+          "sha256": "b12e3e611cd314faea9e02631fbbaf93cc9b92d5a2a79db618b8248490e9bf77"
+        },
+        {
+          "path": "share/raw/shaders_stable/blak/blak_gbuffer_tess_decal_conform.hlsl",
+          "size": 9006,
+          "sha256": "d26258efcf00f8816999aa9c27c2402d651b7fa90d5770e3a314be9499aacc11"
+        },
+        {
+          "path": "share/raw/shaders_stable/blak/blak_gbuffer_tess_decal.hlsl",
+          "size": 3573,
+          "sha256": "fb8546ad9cfcaea8afd35a908a5dbecc806a087856e32008abb78b3b28faa72d"
+        },
+        {
+          "path": "share/raw/shaders_stable/blak/blak_gbuffer_tess_lit_blend.hlsl",
+          "size": 3008,
+          "sha256": "f56760c9aceee5609d0db3c4a8af6ab63bd37c11d0039f40b85a2b2b63ace69c"
+        },
+        {
+          "path": "share/raw/shaders_stable/blak/blak_gbuffer_tess_lit_parallax.hlsl",
+          "size": 2712,
+          "sha256": "2ea2f433338d409718a05e357fada586d04c803191e866d23872a278a25dca7d"
+        },
+        {
+          "path": "share/raw/shaders_stable_toolsgfx/blak/blak_gbuffer_tess_decal_conform.hlsl",
+          "size": 9006,
+          "sha256": "d26258efcf00f8816999aa9c27c2402d651b7fa90d5770e3a314be9499aacc11"
+        },
+        {
+          "path": "share/raw/shaders_stable_toolsgfx/blak/blak_gbuffer_tess_decal.hlsl",
+          "size": 3573,
+          "sha256": "fb8546ad9cfcaea8afd35a908a5dbecc806a087856e32008abb78b3b28faa72d"
+        },
+        {
+          "path": "share/raw/shaders_stable_toolsgfx/blak/blak_gbuffer_tess_lit_blend.hlsl",
+          "size": 3008,
+          "sha256": "f56760c9aceee5609d0db3c4a8af6ab63bd37c11d0039f40b85a2b2b63ace69c"
+        },
+        {
+          "path": "share/raw/shaders_stable_toolsgfx/blak/blak_gbuffer_tess_lit_parallax.hlsl",
+          "size": 2712,
+          "sha256": "2ea2f433338d409718a05e357fada586d04c803191e866d23872a278a25dca7d"
+        },
+        {
+          "path": "share/raw/shaders_stable/blak/blak_shadow_tess.hlsl",
+          "size": 1350,
+          "sha256": "966a98966df3d9c03fa079c6a88b10f46eaf54da60055bff55c6642871a385b9"
+        },
+        {
+          "path": "share/raw/shaders_stable_toolsgfx/blak/blak_shadow_tess.hlsl",
+          "size": 1350,
+          "sha256": "966a98966df3d9c03fa079c6a88b10f46eaf54da60055bff55c6642871a385b9"
+        },
+        {
+          "path": "share/raw/shaders_stable/blak/tess_overlay_wireframe.hlsl",
+          "size": 3772,
+          "sha256": "135ef0c5f8e68c142b9ea7ef1266640af7711bdd31a4bc5deda5b93dc6639af3"
+        },
+        {
+          "path": "share/raw/shaders_stable_toolsgfx/blak/tess_overlay_wireframe.hlsl",
+          "size": 3772,
+          "sha256": "135ef0c5f8e68c142b9ea7ef1266640af7711bdd31a4bc5deda5b93dc6639af3"
+        },
+        {
+          "path": "share/raw/techsetdefs_stable/include/blak_tess_base.techsetdef",
+          "size": 3251,
+          "sha256": "79aedcf7d2d3b96a70a734909ce24d90decfb1b0618415aafeb5bc1d008337c5"
+        },
+        {
+          "path": "share/raw/techsetdefs_stable_toolsgfx/include/blak_tess_base.techsetdef",
+          "size": 3251,
+          "sha256": "79aedcf7d2d3b96a70a734909ce24d90decfb1b0618415aafeb5bc1d008337c5"
+        },
+        {
+          "path": "share/raw/techsetdefs_stable/include/blak_tess_decal_base.techsetdef",
+          "size": 636,
+          "sha256": "46ab28b47d02e07ec9f75826570655edfbf7c6b42ac43af9e723f1e5372ba863"
+        },
+        {
+          "path": "share/raw/techsetdefs_stable_toolsgfx/include/blak_tess_decal_base.techsetdef",
+          "size": 636,
+          "sha256": "46ab28b47d02e07ec9f75826570655edfbf7c6b42ac43af9e723f1e5372ba863"
+        },
+        {
+          "path": "share/raw/techsetdefs_stable/geometry_advanced/lit_advanced_fullspec_blend_tess.techsetdef",
+          "size": 3497,
+          "sha256": "d7a94800b82b7585957b4f5ba5b8e242a2800a6373b4935107e121a6345e11a6"
+        },
+        {
+          "path": "share/raw/techsetdefs_stable/geometry_advanced/lit_advanced_fullspec_blend2_tess.techsetdef",
+          "size": 3914,
+          "sha256": "4380b9b77628647403409d69a983506f3b255b627954c3a600b8c203e5fbd4f6"
+        },
+        {
+          "path": "share/raw/techsetdefs_stable/geometry_advanced/lit_advanced_fullspec_blend3_tess.techsetdef",
+          "size": 4908,
+          "sha256": "3a665b5aaa0438e85309620f0f39a1a7e3d7d91c1319bc26ab932ad813bcca4d"
+        },
+        {
+          "path": "share/raw/techsetdefs_stable/geometry_advanced/lit_advanced_fullspec_blend4_tess.techsetdef",
+          "size": 5902,
+          "sha256": "f106c5e0a023c333001e285a55c35c451fc056b2d7a0005780ae7a19385c9bd2"
+        },
+        {
+          "path": "share/raw/techsetdefs_stable/geometry_advanced/lit_advanced_fullspec_parallax_tess.techsetdef",
+          "size": 2250,
+          "sha256": "675e224b7108aaa67f0fd5043f1b4ae4cef6f149b90e6be8eceba4488576ec96"
+        },
+        {
+          "path": "share/raw/techsetdefs_stable_toolsgfx/geometry_advanced/lit_advanced_fullspec_blend_tess.techsetdef",
+          "size": 3497,
+          "sha256": "d7a94800b82b7585957b4f5ba5b8e242a2800a6373b4935107e121a6345e11a6"
+        },
+        {
+          "path": "share/raw/techsetdefs_stable_toolsgfx/geometry_advanced/lit_advanced_fullspec_blend2_tess.techsetdef",
+          "size": 3914,
+          "sha256": "4380b9b77628647403409d69a983506f3b255b627954c3a600b8c203e5fbd4f6"
+        },
+        {
+          "path": "share/raw/techsetdefs_stable_toolsgfx/geometry_advanced/lit_advanced_fullspec_blend3_tess.techsetdef",
+          "size": 4908,
+          "sha256": "3a665b5aaa0438e85309620f0f39a1a7e3d7d91c1319bc26ab932ad813bcca4d"
+        },
+        {
+          "path": "share/raw/techsetdefs_stable_toolsgfx/geometry_advanced/lit_advanced_fullspec_blend4_tess.techsetdef",
+          "size": 5902,
+          "sha256": "f106c5e0a023c333001e285a55c35c451fc056b2d7a0005780ae7a19385c9bd2"
+        },
+        {
+          "path": "share/raw/techsetdefs_stable_toolsgfx/geometry_advanced/lit_advanced_fullspec_parallax_tess.techsetdef",
+          "size": 2250,
+          "sha256": "675e224b7108aaa67f0fd5043f1b4ae4cef6f149b90e6be8eceba4488576ec96"
+        },
+        {
+          "path": "share/raw/techsetdefs_stable/decal/lit_decal_conform.techsetdef",
+          "size": 2266,
+          "sha256": "69b786dfd5ff1e9a9217da411f85dd3a4c7105ff04d1a0dc462d5165f045d58e"
+        },
+        {
+          "path": "share/raw/techsetdefs_stable_toolsgfx/decal/lit_decal_conform.techsetdef",
+          "size": 2266,
+          "sha256": "69b786dfd5ff1e9a9217da411f85dd3a4c7105ff04d1a0dc462d5165f045d58e"
+        },
+        {
+          "path": "share/raw/techsetdefs_stable/decal/lit_decal_reveal_conform.techsetdef",
+          "size": 2363,
+          "sha256": "7892ecf5c7dc55649c21bac988126de47f3bd06bfca63188c61e00bd2cb5de4f"
+        },
+        {
+          "path": "share/raw/techsetdefs_stable_toolsgfx/decal/lit_decal_reveal_conform.techsetdef",
+          "size": 2363,
+          "sha256": "7892ecf5c7dc55649c21bac988126de47f3bd06bfca63188c61e00bd2cb5de4f"
+        },
+        {
+          "path": "share/raw/techsetdefs_stable/decal/lit_decal_reveal_tess.techsetdef",
+          "size": 1950,
+          "sha256": "90589498f8536bf2a6b69d3e4f6906c92efb603bb8b8355ed05ed74524f5c2b3"
+        },
+        {
+          "path": "share/raw/techsetdefs_stable_toolsgfx/decal/lit_decal_reveal_tess.techsetdef",
+          "size": 1950,
+          "sha256": "90589498f8536bf2a6b69d3e4f6906c92efb603bb8b8355ed05ed74524f5c2b3"
+        }
+      ]
+    },
+    {
+      "id": "blak-frosted-glass",
+      "name": "Frosted glass",
+      "summary": "See-through glass and polymer for viewmodel parts and world brushes. Needs no tool patches.",
+      "provides": [
+        "shaders.frosted-glass@1"
+      ],
+      "requires": [
+        {
+          "component": "blak-shader-common"
+        }
+      ],
+      "recommends": [
+        {
+          "component": "apex",
+          "version": ">=0.3",
+          "why": "APE lights it from flat grey, with no see-through"
+        }
+      ],
+      "files": [
+        {
+          "path": "share/raw/shaders_stable/blak/blak_frosted_glass.hlsl",
+          "size": 19146,
+          "sha256": "13173cb70bd6d533de09bbeb553b697c91374d8868e4216ef1da9454310d03c6"
+        },
+        {
+          "path": "share/raw/shaders_stable_toolsgfx/blak/blak_frosted_glass.hlsl",
+          "size": 19146,
+          "sha256": "13173cb70bd6d533de09bbeb553b697c91374d8868e4216ef1da9454310d03c6"
+        },
+        {
+          "path": "share/raw/techsetdefs_stable/blak/blak_frosted_glass_world.techsetdef",
+          "size": 792,
+          "sha256": "87cea22e44ca8247f4232028c6a7c22e1bfa7b7feead314d1b5e6332d3dbfb90"
+        },
+        {
+          "path": "share/raw/techsetdefs_stable/blak/blak_frosted_glass.techsetdef",
+          "size": 1515,
+          "sha256": "4f6fd4c4ac35873c49913131bf6b8e4d266b577f771bb9c6486f42a7e9200899"
+        },
+        {
+          "path": "share/raw/techsetdefs_stable_toolsgfx/blak/blak_frosted_glass_world.techsetdef",
+          "size": 792,
+          "sha256": "87cea22e44ca8247f4232028c6a7c22e1bfa7b7feead314d1b5e6332d3dbfb90"
+        },
+        {
+          "path": "share/raw/techsetdefs_stable_toolsgfx/blak/blak_frosted_glass.techsetdef",
+          "size": 1515,
+          "sha256": "4f6fd4c4ac35873c49913131bf6b8e4d266b577f771bb9c6486f42a7e9200899"
+        },
+        {
+          "path": "share/raw/techsetdefs_stable/include/blak_frosted_glass_base.techsetdef",
+          "size": 6413,
+          "sha256": "e6f21664d51dbfe3903c4bc54e5c1f170861eb238ec1ec48f3ef9ab2ceee222d"
+        },
+        {
+          "path": "share/raw/techsetdefs_stable_toolsgfx/include/blak_frosted_glass_base.techsetdef",
+          "size": 6413,
+          "sha256": "e6f21664d51dbfe3903c4bc54e5c1f170861eb238ec1ec48f3ef9ab2ceee222d"
+        }
+      ]
+    }
+  ],
+  "version": "0.1.0"
+}

@@ -1,0 +1,23 @@
+[package]
+name = "xtask"
+description = "Release tooling: packs a release folder, checks the catalogue, builds setups and runs the release train. Builds artifacts only; never publishes."
+edition.workspace = true
+version.workspace = true
+publish.workspace = true
+license.workspace = true
+
+[dependencies]
+gsi-bundle.workspace = true
+gsi-engine.workspace = true
+gsi-facts.workspace = true
+gsi-manifest.workspace = true
+gsi-resolve.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+zip.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true
+
+[lints]
+workspace = true

@@ -1,0 +1,5 @@
+# Release artifacts built by hand
+artifacts/
+
+# Local Claude state / worktrees
+.claude/
